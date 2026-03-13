@@ -1,0 +1,98 @@
+{
+  "workflow_type": "ConfigurableStepWorkflow",
+  "description": "上传交易记录 Excel，按年/季/月/日汇总生成统计表，最后一步批准",
+  "rollback_step_ids": ["upload", "transaction_summary_compute"],
+  "approval_step_id": "approval",
+  "create_run_input_step": "upload",
+  "create_run_output_step": "transaction_summary_compute",
+  "params": {},
+  "compute": {
+    "inputs": [{"id": "raw", "source": "inline"}],
+    "operations": [
+      {
+        "type": "derive_columns",
+        "inputs": ["raw"],
+        "outputs": ["with_time"],
+        "params": {
+          "columns": {
+            "year": "year:date",
+            "quarter": "quarter:date",
+            "month": "month:date",
+            "day": "day:date"
+          }
+        }
+      },
+      {
+        "type": "aggregate",
+        "inputs": ["with_time"],
+        "outputs": ["by_year"],
+        "params": {"group_by": ["year"], "measures": [{"column": "amount", "agg": "sum", "output": "total"}]}
+      },
+      {
+        "type": "aggregate",
+        "inputs": ["with_time"],
+        "outputs": ["by_quarter"],
+        "params": {"group_by": ["year", "quarter"], "measures": [{"column": "amount", "agg": "sum", "output": "total"}]}
+      },
+      {
+        "type": "aggregate",
+        "inputs": ["with_time"],
+        "outputs": ["by_month"],
+        "params": {"group_by": ["year", "month"], "measures": [{"column": "amount", "agg": "sum", "output": "total"}]}
+      },
+      {
+        "type": "aggregate",
+        "inputs": ["with_time"],
+        "outputs": ["by_day"],
+        "params": {"group_by": ["year", "quarter", "month", "day"], "measures": [{"column": "amount", "agg": "sum", "output": "total"}]}
+      }
+    ],
+    "outputs": [],
+    "output": {
+      "dataset": "by_day",
+      "sheet_name": "汇总"
+    }
+  },
+  "steps": [
+    {
+      "id": "upload",
+      "type": "upload",
+      "description": "上传交易记录 Excel（需含 date、amount 列）"
+    },
+    {
+      "id": "transaction_summary_compute",
+      "type": "transaction_summary_compute",
+      "input": {
+        "input_dir": "${params.input_dir}",
+        "output_dir": "${params.output_dir}",
+        "compute_config": "${params.compute_config}"
+      }
+    },
+    {
+      "id": "send_approval_notification",
+      "type": "send_approval_notification",
+      "input": {
+        "workflow_id": "${workflow_id}",
+        "run_id": "${run_id}",
+        "zip_path": "",
+        "frontend_url": ""
+      }
+    },
+    {
+      "id": "approval",
+      "type": "signal",
+      "signal": "review_result"
+    }
+  ],
+  "result": {
+    "success": {
+      "ok": true,
+      "summary_excel": "${steps.transaction_summary_compute.summary_excel}"
+    },
+    "reject": {
+      "ok": false,
+      "rejected": true,
+      "message": "用户未批准统计结果"
+    }
+  }
+}

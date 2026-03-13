@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# pytest
+.pytest_cache/
+
+# Node / Frontend (frontend/ has its own .gitignore too)
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/node_modules/
+
+# Vite
+*.local
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sw?
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime data (runs, work dirs, store artifacts)
+store/runs/
+store/workflow-runs/
+store/workflows/*/run_mapping.json
+work/
+run/
+
+# Input test data (generated)
+input/Jan/*.xlsx
+
+# Environment / secrets
+.env
+.env.*
+credentials.json
+config/email.json

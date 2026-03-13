@@ -1,0 +1,47 @@
+# Temporal Server + Web UI for local development.
+# Run: docker-compose up -d
+# Then start worker and backend (see README).
+# Temporal UI: http://localhost:8080
+version: "3"
+services:
+  temporal:
+    image: temporalio/auto-setup:latest
+    ports:
+      - "7233:7233"
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=temporal
+      - POSTGRES_PWD=temporal
+      - POSTGRES_SEEDS=temporal-postgres
+    depends_on:
+      - temporal-postgres
+    networks:
+      - temporal-net
+  temporal-postgres:
+    image: postgres:13-alpine
+    environment:
+      POSTGRES_PASSWORD: temporal
+      POSTGRES_USER: temporal
+    ports:
+      - "5433:5432"
+    volumes:
+      - temporal-pgdata:/var/lib/postgresql/data
+    networks:
+      - temporal-net
+  temporal-ui:
+    image: temporalio/ui:latest
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+    networks:
+      - temporal-net
+    ports:
+      - "8080:8080"
+networks:
+  temporal-net:
+    driver: bridge
+volumes:
+  temporal-pgdata:

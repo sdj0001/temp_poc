@@ -1,0 +1,92 @@
+{
+  "workflow_type": "FundPackageWorkflow",
+  "description": "与 fund_package 相同，但 ZIP 不加密、无需输入密码",
+  "rollback_step_ids": ["upload", "list_excel_files", "read_excel_cell_b3", "rename_files_by_fund_name", "excel_to_pdf", "zip_folder"],
+  "approval_step_id": "approval",
+  "params": {
+    "input_dir": "./input/excel_folder",
+    "work_dir": "./work/fund_package_1",
+    "expected_file_count": 4,
+    "fund_name_cell": "B3",
+    "zip_path": null,
+    "zip_require_password": false
+  },
+  "steps": [
+    {
+      "id": "upload",
+      "type": "upload",
+      "description": "上传文件到本 run 的第一步输入目录，上传完成后点击「开始执行」"
+    },
+    {
+      "id": "list_excel_files",
+      "type": "list_excel_files",
+      "input": {
+        "directory": "${params.input_dir}"
+      }
+    },
+    {
+      "id": "read_fund_name",
+      "type": "read_excel_cell_b3",
+      "input": {
+        "file_rows": "${steps.list_excel_files.rows}",
+        "cell": "${params.fund_name_cell}",
+        "sheet_name": "Sheet1"
+      }
+    },
+    {
+      "id": "rename_by_fund",
+      "type": "rename_files_by_fund_name",
+      "input": {
+        "file_rows": "${steps.read_fund_name.rows}",
+        "target_dir": "${params.work_dir}"
+      }
+    },
+    {
+      "id": "excel_to_pdf",
+      "type": "excel_to_pdf",
+      "input": {
+        "file_rows": "${steps.rename_by_fund.rows}",
+        "output_dir": "${params.work_dir}"
+      }
+    },
+    {
+      "id": "zip_folder",
+      "type": "zip_folder",
+      "input": {
+        "file_rows": "${steps.excel_to_pdf.rows}",
+        "zip_path": "${params.work_dir}/funds.zip",
+        "expected_count": "${params.expected_file_count}",
+        "file_field": "pdf_file",
+        "require_password": "${params.zip_require_password}"
+      }
+    },
+    {
+      "id": "send_notify",
+      "type": "send_approval_notification",
+      "input": {
+        "workflow_id": "${workflow_id}",
+        "run_id": "${run_id}",
+        "zip_path": "${steps.zip_folder.zip_file}",
+        "frontend_url": ""
+      }
+    },
+    {
+      "id": "wait_review",
+      "type": "signal",
+      "signal": "review_result"
+    }
+  ],
+  "result": {
+    "success": {
+      "ok": true,
+      "zip_file": "${steps.zip_folder.zip_file}",
+      "work_dir": "${params.work_dir}"
+    },
+    "reject": {
+      "ok": false,
+      "rejected": true,
+      "message": "User rejected the zip content",
+      "zip_file": "${steps.zip_folder.zip_file}"
+    }
+  }
+}

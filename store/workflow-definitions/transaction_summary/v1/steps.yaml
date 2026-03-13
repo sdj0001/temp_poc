@@ -1,0 +1,16 @@
+# Step order (numbered prefix = step dir name)
+steps:
+  - id: 01_upload
+    name: upload
+    type: upload
+    description: 上传交易记录 Excel 到本 run 第一步输入目录，上传完成后点击「开始执行」
+  - id: 02_transaction_summary_compute
+    name: transaction_summary_compute
+    type: transaction_summary_compute
+  - id: 03_send_approval_notification
+    name: send_approval_notification
+    type: send_approval_notification
+  - id: 04_approval
+    name: approval
+    type: signal
+    description: 等待用户批准

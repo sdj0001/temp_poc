@@ -1,0 +1,7 @@
+# Workflow metadata
+id: transaction_summary
+version: v1
+name: 交易记录统计
+description: |
+  用户上传一个 Excel（交易明细，含 date、amount 列），
+  引擎按年/季/月/日汇总，生成统计表 Excel，最后一步等待用户批准。

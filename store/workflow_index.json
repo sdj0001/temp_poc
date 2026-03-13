@@ -1,0 +1,193 @@
+{
+  "by_id": {
+    "wf-1": {
+      "workflow_name": "fund_package",
+      "run_id": "run_88",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "slug_1"
+    },
+    "fund-pkg-fund_package_2026-03-13_0844-352191e5": {
+      "workflow_name": "fund_package",
+      "run_id": "d1369f72c2c551cc",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0844"
+    },
+    "fund-pkg-fund_package_2026-03-13_0851-6e168c11": {
+      "workflow_name": "fund_package",
+      "run_id": "f914ac684d3e2a35",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0851"
+    },
+    "fund-pkg-fund_package_2026-03-13_0856-35c519a5": {
+      "workflow_name": "fund_package",
+      "run_id": "48340ccb7f8b4c78",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0856"
+    },
+    "fund-pkg-fund_package_2026-03-13_0858-77e2edd2": {
+      "workflow_name": "fund_package",
+      "run_id": "9927ad6d6624f374",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0858"
+    },
+    "fund-pkg-fund_package_2026-03-13_0914-f99a60fd": {
+      "workflow_name": "fund_package",
+      "run_id": "a9432ecc04b34dbe",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0914"
+    },
+    "fund-pkg-fund_package_2026-03-13_0921-a85df476": {
+      "workflow_name": "fund_package",
+      "run_id": "ee9597e67d5c7e79",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0921"
+    },
+    "fund-pkg-fund_package_2026-03-13_0922-604554c2": {
+      "workflow_name": "fund_package",
+      "run_id": "7bed4621c48114f4",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0922"
+    },
+    "fund-pkg-fund_package_2026-03-13_0923-b29cb2b8": {
+      "workflow_name": "fund_package",
+      "run_id": "ca630f73e150e125",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0923"
+    },
+    "fund-pkg-fund_package_2026-03-13_0940-390b770f": {
+      "workflow_name": "fund_package",
+      "run_id": "4ef8a4a8623e7933",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_0940"
+    },
+    "fund-pkg-fund_package_2026-03-13_1008-e845d83a": {
+      "workflow_name": "fund_package",
+      "run_id": "782c333e3ea43097",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_1008"
+    },
+    "fund-pkg-fund_package_2026-03-13_1121-569d3087": {
+      "workflow_name": "fund_package",
+      "run_id": "4d8caff9110b4c42",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_1121"
+    },
+    "fund-pkg-fund_package_2026-03-13_1138-1bc0804a": {
+      "workflow_name": "fund_package",
+      "run_id": "22b2dc9c380fee98",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_1138"
+    },
+    "fund-pkg-fund_package_plain_zip_2026-03-13_1352-b8aed8b7": {
+      "workflow_name": "fund_package_plain_zip",
+      "run_id": "4c91b577172691cb",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_plain_zip",
+      "workflow_id_business": "fund_package_plain_zip_2026-03-13_1352"
+    },
+    "fund-pkg-fund_package_four_sheets_2026-03-13_1447-7174ab97": {
+      "workflow_name": "fund_package_four_sheets",
+      "run_id": "3adc21ec1c468462",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_four_sheets",
+      "workflow_id_business": "fund_package_four_sheets_2026-03-13_1447"
+    },
+    "fund-pkg-fund_package_four_sheets_2026-03-13_1456-4cb77a59": {
+      "workflow_name": "fund_package_four_sheets",
+      "run_id": "924e10d59e876acb",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_four_sheets",
+      "workflow_id_business": "fund_package_four_sheets_2026-03-13_1456"
+    },
+    "fund-pkg-fund_package_four_sheets_2026-03-13_1500-072307d0": {
+      "workflow_name": "fund_package_four_sheets",
+      "run_id": "e880b2bc12921f6c",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_four_sheets",
+      "workflow_id_business": "fund_package_four_sheets_2026-03-13_1500"
+    },
+    "cfg-transaction_summary-2c04cb58": {
+      "workflow_name": "transaction_summary",
+      "run_id": "03b1ea98bdbf5c96",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1544"
+    },
+    "cfg-transaction_summary-95ad8cfd": {
+      "workflow_name": "transaction_summary",
+      "run_id": "51e915160425c516",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1546"
+    },
+    "cfg-transaction_summary-9b5aa12d": {
+      "workflow_name": "transaction_summary",
+      "run_id": "411b2242d042d4b9",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1553"
+    },
+    "cfg-transaction_summary-4e0f74eb": {
+      "workflow_name": "transaction_summary",
+      "run_id": "593e171008c31b6b",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1555"
+    },
+    "cfg-transaction_summary-4be0266b": {
+      "workflow_name": "transaction_summary",
+      "run_id": "6a0faee1ba7097ea",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1604"
+    },
+    "fund-pkg-fund_package_Jan1-3645cadf": {
+      "workflow_name": "fund_package",
+      "run_id": "6bb0992f44fe8a71",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_Jan1"
+    },
+    "fund-pkg-fund_package_plain_zip_2026-03-13_1617-0853e486": {
+      "workflow_name": "fund_package_plain_zip",
+      "run_id": "78ad69e066a92ade",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_plain_zip",
+      "workflow_id_business": "fund_package_plain_zip_2026-03-13_1617"
+    },
+    "fund-pkg-fund_package_four_sheets_2026-03-13_1620-b6287099": {
+      "workflow_name": "fund_package_four_sheets",
+      "run_id": "0a4ac03f1dae2ed8",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package_four_sheets",
+      "workflow_id_business": "fund_package_four_sheets_2026-03-13_1620"
+    },
+    "cfg-transaction_summary-db4d7bce": {
+      "workflow_name": "transaction_summary",
+      "run_id": "cb8b73d103c99561",
+      "upload_target": "first_step",
+      "workflow_definition_id": "transaction_summary",
+      "workflow_id_business": "transaction_summary_2026-03-13_1622"
+    },
+    "fund-pkg-fund_package_2026-03-13_1627-edac9834": {
+      "workflow_name": "fund_package",
+      "run_id": "9df5aa88a2354a29",
+      "upload_target": "first_step",
+      "workflow_definition_id": "fund_package",
+      "workflow_id_business": "fund_package_2026-03-13_1627"
+    }
+  }
+}

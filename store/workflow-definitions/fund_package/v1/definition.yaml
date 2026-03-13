@@ -1,0 +1,6 @@
+# Workflow metadata
+id: fund_package
+version: v1
+name: Fund Package
+description: |
+  用户已上传文件到 run；对 input_dir 列出 Excel、读取 B3 作为 fund name 重命名、转 PDF、满 4 个后压缩，等待用户审核

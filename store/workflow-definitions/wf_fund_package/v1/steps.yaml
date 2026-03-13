@@ -1,0 +1,21 @@
+# Step order and configuration (numbered prefix preserves execution order)
+steps:
+  - id: 01_upload
+    name: upload
+    type: upload
+    description: 上传文件到本 run 的第一步输入目录，上传完成后点击「开始执行」
+  - id: 02_list_excel_files
+    name: list_excel_files
+    type: list_excel_files
+  - id: 03_read_excel_cell_b3
+    name: read_excel_cell_b3
+    type: read_excel_cell_b3
+  - id: 04_rename_files_by_fund_name
+    name: rename_files_by_fund_name
+    type: rename_files_by_fund_name
+  - id: 05_excel_to_pdf
+    name: excel_to_pdf
+    type: excel_to_pdf
+  - id: 06_zip_folder
+    name: zip_folder
+    type: zip_folder

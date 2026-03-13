@@ -1,0 +1,17 @@
+# Temporal
+temporalio>=1.5.0
+
+# Backend
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+httpx>=0.27.0
+
+# Workflow definitions (YAML)
+PyYAML>=6.0
+
+# Excel & files
+openpyxl>=3.1.2
+pyzipper>=0.3.6
+
+# CORS, env
+python-multipart>=0.0.6

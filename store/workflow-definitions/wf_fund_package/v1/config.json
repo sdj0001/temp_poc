@@ -1,0 +1,8 @@
+{
+  "workflow_type": "FundPackageWorkflow",
+  "params": {
+    "expected_file_count": 4,
+    "fund_name_cell": "B3",
+    "zip_require_password": false
+  }
+}
