@@ -12,6 +12,8 @@ from temporalio import activity
 from autofabric.email_notify import send_approval_notification_email
 from autofabric.run_store import write_step_io
 from autofabric.tools.registry import run_tool
+from pathlib import Path
+
 
 
 def _record(workflow_id: str, run_id: str, activity_id: str, input_val: Any, output_val: Any) -> None:
@@ -45,8 +47,9 @@ def _archive_step_files(
             storage.archive_files_to_step_dir(workflow_name, storage_run_id, step_id, "input", input_files)
         if output_files:
             storage.archive_files_to_step_dir(workflow_name, storage_run_id, step_id, "output", output_files)
-    except Exception:
-        pass
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("archive_step_files failed for workflow_id=%s: %s", workflow_id, e)
 
 
 def _extract_file_paths_from_rows(rows: List[Dict[str, Any]], *fields: str) -> List[str]:
@@ -60,6 +63,33 @@ def _extract_file_paths_from_rows(rows: List[Dict[str, Any]], *fields: str) -> L
     return paths
 
 
+def _get_all_file_paths(
+    root: str | Path,
+    recursive: bool = True,
+    follow_symlinks: bool = False,
+) -> List[str]:
+    """
+    获取目录下所有文件的路径。
+    :param root: 目录路径（字符串或 Path）
+    :param recursive: 是否递归子目录，默认 True
+    :param follow_symlinks: 是否跟随符号链接，默认 False
+    :return: 文件绝对路径列表（字符串）
+    """
+    root = Path(root).resolve()
+    if not root.is_dir():
+        raise NotADirectoryError(f"Not a directory: {root}")
+    paths: List[str] = []
+    if recursive:
+        for p in root.rglob("*"):
+            if p.is_file():
+                paths.append(str(p))
+    else:
+        for p in root.iterdir():
+            if p.is_file():
+                paths.append(str(p))
+    return sorted(paths)
+
+
 @activity.defn(name="copy_directory")
 def copy_directory(source_dir: str, target_dir: str, overwrite: bool = True) -> Dict[str, Any]:
     info = activity.info()
@@ -69,8 +99,8 @@ def copy_directory(source_dir: str, target_dir: str, overwrite: bool = True) -> 
     _record(info.workflow_id, info.workflow_run_id, step_id, inp, out)
     _archive_step_files(
         info.workflow_id, info.workflow_run_id, step_id,
-        input_files=[source_dir],
-        output_files=[out.get("target_dir", target_dir)] if out else None,
+        input_files=_get_all_file_paths(source_dir),
+        output_files=_get_all_file_paths(target_dir),
     )
     return out
 
@@ -82,10 +112,9 @@ def list_excel_files(directory: str) -> Dict[str, Any]:
     inp = {"directory": directory}
     out = run_tool("list_excel_files", directory=directory)
     _record(info.workflow_id, info.workflow_run_id, step_id, inp, out)
-    input_files = _extract_file_paths_from_rows(out.get("rows") or [], "file")
     _archive_step_files(
         info.workflow_id, info.workflow_run_id, step_id,
-        input_files=input_files,
+        input_files=_get_all_file_paths(directory),
     )
     return out
 
@@ -125,7 +154,7 @@ def rename_files_by_fund_name(
     info = activity.info()
     step_id = info.activity_id or "0"
     inp = {"file_rows": file_rows, "target_dir": target_dir, "file_field": file_field, "name_field": name_field}
-    input_files = _extract_file_paths_from_rows(file_rows, file_field)
+    input_files = _extract_file_paths_from_rows(file_rows)
     out = run_tool(
         "rename_files_by_name",
         file_rows=file_rows,
@@ -138,7 +167,7 @@ def rename_files_by_fund_name(
     _archive_step_files(
         info.workflow_id, info.workflow_run_id, step_id,
         input_files=input_files,
-        output_files=output_files,
+        output_files=_get_all_file_paths(target_dir),
     )
     return out
 
@@ -155,7 +184,7 @@ def excel_to_pdf(
     info = activity.info()
     step_id = info.activity_id or "0"
     inp = {"file_rows": file_rows, "output_dir": output_dir, "file_field": file_field, "output_field": output_field, "sheet_indices": sheet_indices, "merge_sheets_into_one_pdf": merge_sheets_into_one_pdf}
-    input_files = _extract_file_paths_from_rows(file_rows, file_field)
+    input_files = _extract_file_paths_from_rows(file_rows)
     out = run_tool(
         "excel_to_pdf",
         file_rows=file_rows,
@@ -166,7 +195,7 @@ def excel_to_pdf(
         merge_sheets_into_one_pdf=merge_sheets_into_one_pdf,
     )
     _record(info.workflow_id, info.workflow_run_id, step_id, inp, out)
-    output_files = _extract_file_paths_from_rows(out.get("rows") or [], output_field)
+    output_files = _get_all_file_paths(output_dir)
     _archive_step_files(
         info.workflow_id, info.workflow_run_id, step_id,
         input_files=input_files,
@@ -191,7 +220,7 @@ def zip_folder(
     info = activity.info()
     step_id = info.activity_id or "0"
     inp = {"file_rows": file_rows, "zip_path": zip_path, "expected_count": expected_count, "file_field": file_field, "password": "(set)" if password else None}
-    input_files = _extract_file_paths_from_rows(file_rows, file_field)
+    input_files = _extract_file_paths_from_rows(file_rows)
     out = run_tool(
         "zip_files",
         file_rows=file_rows,

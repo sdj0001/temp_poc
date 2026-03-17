@@ -15,3 +15,4 @@ pyzipper>=0.3.6
 
 # CORS, env
 python-multipart>=0.0.6
+pyzipper==0.3.6

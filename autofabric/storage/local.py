@@ -34,6 +34,12 @@ def _safe_path_component(s: str) -> str:
     """Safe for use as path segment; avoid traversal."""
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in str(s)) or "step"
 
+def _zero_pad_digit(s: str) -> str:
+        """若 s 为一位数字（如 '9'），返回两位字符串（如 '09'）；否则返回原字符串。"""
+        s = str(s).strip()
+        if len(s) == 1 and s.isdigit():
+            return f"0{s}"
+        return s
 
 class LocalDirStorage(Storage):
     """Storage backed by a local directory. Root is the store root (e.g. .../store)."""
@@ -80,7 +86,7 @@ class LocalDirStorage(Storage):
         if (steps_dir / safe).is_dir():
             return safe
         for d in steps_dir.iterdir():
-            if d.is_dir() and (d.name == step_id or d.name.endswith("_" + step_id)):
+            if d.is_dir() and (d.name == step_id or d.name.startswith(_zero_pad_digit(step_id) + "_")):
                 return d.name
         return None
 
@@ -88,6 +94,7 @@ class LocalDirStorage(Storage):
         run_dir = self._run_dir(workflow_name, run_id)
         if (run_dir / "steps").is_dir():
             resolved = self._resolve_step_dir_name(run_dir, step_id)
+            print(f"resolved: {resolved}")
             if resolved:
                 return run_dir / "steps" / resolved
         return run_dir / _safe_path_component(step_id)
@@ -219,6 +226,39 @@ class LocalDirStorage(Storage):
                 if item.is_file():
                     result[subdir].append({"name": item.name})
         return result
+
+    def archive_files_to_step_dir(
+        self,
+        workflow_name: str,
+        run_id: str,
+        step_id: str,
+        subdir: str,
+        file_paths: List[str],
+    ) -> None:
+        """Copy files into step's input/ or output/ artifact directory."""
+        target_dir_str = self.get_step_artifact_dir(workflow_name, run_id, step_id, subdir)
+        print(f"file_paths: {file_paths}")
+        print(f"target_dir_str: {target_dir_str}")
+        if not target_dir_str:
+            return
+        target = Path(target_dir_str)
+        for fp in file_paths:
+            if not fp:
+                continue
+            src = Path(fp)
+            if not src.exists():
+                continue
+            dest = target / src.name
+            try:
+                if src.is_dir():
+                    if dest.exists():
+                        shutil.copytree(src, dest, dirs_exist_ok=True)
+                    else:
+                        shutil.copytree(src, dest)
+                else:
+                    shutil.copy2(src, dest)
+            except OSError:
+                pass
 
     def get_run_upload_dir(self, workflow_name: str, run_id: str, subdir: str) -> Optional[str]:
         """Create and return this run's upload dir: runs/{workflow_name}/{run_id}/upload/input or upload/work."""

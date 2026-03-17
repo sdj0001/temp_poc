@@ -365,22 +365,22 @@ def _history_events_from_handle(handle):
 
 
 # --- API routes ---
-@app.post("/workflows/prepare-start")
-async def prepare_start(body: PrepareStartRequest) -> Dict[str, Any]:
-    """Create run upload dirs under runs/{workflow_name}/{run_id}/upload/; return workflow_id for upload and start. (Legacy; prefer create-run.)"""
-    from autofabric.run_store import save_workflow_index
-    from autofabric.storage import get_storage
+# @app.post("/workflows/prepare-start")
+# async def prepare_start(body: PrepareStartRequest) -> Dict[str, Any]:
+#     """Create run upload dirs under runs/{workflow_name}/{run_id}/upload/; return workflow_id for upload and start. (Legacy; prefer create-run.)"""
+#     from autofabric.run_store import save_workflow_index
+#     from autofabric.storage import get_storage
 
-    workflow_name = body.workflow_type
-    run_name = (body.run_name or "").strip() or _default_run_name(workflow_name)
-    slug = _slug(run_name)
-    workflow_id = f"fund-pkg-{slug}-{os.urandom(4).hex()}"
-    run_id = os.urandom(8).hex()
-    storage = get_storage()
-    storage.get_run_upload_dir(workflow_name, run_id, "input")
-    storage.get_run_upload_dir(workflow_name, run_id, "work")
-    save_workflow_index(workflow_id, workflow_name, run_id, upload_target="upload")
-    return {"workflow_id": workflow_id, "run_name": run_name}
+#     workflow_name = body.workflow_type
+#     run_name = (body.run_name or "").strip() or _default_run_name(workflow_name)
+#     slug = _slug(run_name)
+#     workflow_id = f"fund-pkg-{slug}-{os.urandom(4).hex()}"
+#     run_id = os.urandom(8).hex()
+#     storage = get_storage()
+#     storage.get_run_upload_dir(workflow_name, run_id, "input")
+#     storage.get_run_upload_dir(workflow_name, run_id, "work")
+#     save_workflow_index(workflow_id, workflow_name, run_id, upload_target="upload")
+#     return {"workflow_id": workflow_id, "run_name": run_name}
 
 
 def _first_upload_step_from_config(workflow_type: str) -> Optional[str]:
@@ -1147,32 +1147,32 @@ def _safe_upload_filename(name: str) -> str:
     return "".join(c if c.isalnum() or c in "._-" else "_" for c in base) or "upload"
 
 
-@app.post("/workflows/{workflow_id}/upload")
-async def upload_workflow_staging(workflow_id: str, file: UploadFile = File(...)) -> Dict[str, Any]:
-    """Upload a file: create-run uses first step input dir; prepare-start uses run upload/input."""
-    from autofabric.run_store import resolve_upload_target, resolve_workflow_name_and_run_id
-    from autofabric.storage import get_storage
+# @app.post("/workflows/{workflow_id}/upload")
+# async def upload_workflow_staging(workflow_id: str, file: UploadFile = File(...)) -> Dict[str, Any]:
+#     """Upload a file: create-run uses first step input dir; prepare-start uses run upload/input."""
+#     from autofabric.run_store import resolve_upload_target, resolve_workflow_name_and_run_id
+#     from autofabric.storage import get_storage
 
-    workflow_name, run_id = resolve_workflow_name_and_run_id(workflow_id)
-    if not workflow_name or not run_id:
-        raise HTTPException(status_code=400, detail="Unknown workflow_id; call create-run or prepare-start first.")
-    storage = get_storage()
-    target = resolve_upload_target(workflow_id)
-    if target == "upload":
-        staging_dir = storage.get_run_upload_dir(workflow_name, run_id, "input")
-    else:
-        first_upload_step = _first_upload_step_from_config(workflow_name) or "upload"
-        staging_dir = storage.get_step_artifact_dir(workflow_name, run_id, first_upload_step, "input")
-    if not staging_dir:
-        raise HTTPException(status_code=400, detail="Upload dir not available.")
-    filename = _safe_upload_filename(file.filename or "upload")
-    path = Path(staging_dir) / filename
-    try:
-        content = await file.read()
-        path.write_bytes(content)
-    except OSError as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    return {"workflow_id": workflow_id, "filename": filename, "path": str(path)}
+#     workflow_name, run_id = resolve_workflow_name_and_run_id(workflow_id)
+#     if not workflow_name or not run_id:
+#         raise HTTPException(status_code=400, detail="Unknown workflow_id; call create-run or prepare-start first.")
+#     storage = get_storage()
+#     target = resolve_upload_target(workflow_id)
+#     if target == "upload":
+#         staging_dir = storage.get_run_upload_dir(workflow_name, run_id, "input")
+#     else:
+#         first_upload_step = _first_upload_step_from_config(workflow_name) or "upload"
+#         staging_dir = storage.get_step_artifact_dir(workflow_name, run_id, first_upload_step, "input")
+#     if not staging_dir:
+#         raise HTTPException(status_code=400, detail="Upload dir not available.")
+#     filename = _safe_upload_filename(file.filename or "upload")
+#     path = Path(staging_dir) / filename
+#     try:
+#         content = await file.read()
+#         path.write_bytes(content)
+#     except OSError as e:
+#         raise HTTPException(status_code=500, detail=str(e))
+#     return {"workflow_id": workflow_id, "filename": filename, "path": str(path)}
 
 
 def _step_logs_dir(workflow_id: str, run_id: str, step_id: str) -> Optional[Path]:
@@ -1448,22 +1448,22 @@ async def signal_review(workflow_id: str, body: ReviewSignalRequest) -> Dict[str
     return {"ok": "signal sent", "workflow_id": workflow_id, "run_id": run_id}
 
 
-@app.post("/workflows/{workflow_id}/signal/continue")
-async def signal_continue(workflow_id: str, body: ContinueSignalRequest) -> Dict[str, Any]:
-    """Send continue_after_fix signal after user has fixed and wants to run from the chosen step."""
-    client = _get_client()
-    run_id = (body.run_id or "").strip() or None
-    if not run_id:
-        h = client.get_workflow_handle(workflow_id)
-        desc = await h.describe()
-        run_id = _normalize_run_id(getattr(desc, "run_id", None))
-    handle = client.get_workflow_handle(workflow_id, run_id=run_id)
-    try:
-        await handle.signal("continue_after_fix", args=(body.comments or "",))
-    except Exception as e:
-        logger.exception("Signal continue_after_fix failed")
-        raise HTTPException(status_code=502, detail=f"Signal failed: {e!s}")
-    return {"ok": "signal sent", "workflow_id": workflow_id, "run_id": run_id}
+# @app.post("/workflows/{workflow_id}/signal/continue")
+# async def signal_continue(workflow_id: str, body: ContinueSignalRequest) -> Dict[str, Any]:
+#     """Send continue_after_fix signal after user has fixed and wants to run from the chosen step."""
+#     client = _get_client()
+#     run_id = (body.run_id or "").strip() or None
+#     if not run_id:
+#         h = client.get_workflow_handle(workflow_id)
+#         desc = await h.describe()
+#         run_id = _normalize_run_id(getattr(desc, "run_id", None))
+#     handle = client.get_workflow_handle(workflow_id, run_id=run_id)
+#     try:
+#         await handle.signal("continue_after_fix", args=(body.comments or "",))
+#     except Exception as e:
+#         logger.exception("Signal continue_after_fix failed")
+#         raise HTTPException(status_code=502, detail=f"Signal failed: {e!s}")
+#     return {"ok": "signal sent", "workflow_id": workflow_id, "run_id": run_id}
 
 
 @app.post("/workflows/{workflow_id}/signal/upload-complete")
@@ -1613,7 +1613,7 @@ def get_workflow_config(workflow_type: str) -> Dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"Config not found: {workflow_type}.json")
 
 
-@app.get("/config/defaults")
-def get_config_defaults() -> Dict[str, str]:
-    """返回默认的输入目录和工作目录（可通过 config/defaults.json 或环境变量修改）。"""
-    return _load_defaults_config()
+# @app.get("/config/defaults")
+# def get_config_defaults() -> Dict[str, str]:
+#     """返回默认的输入目录和工作目录（可通过 config/defaults.json 或环境变量修改）。"""
+#     return _load_defaults_config()

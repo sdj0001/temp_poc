@@ -284,6 +284,23 @@ class Storage(WorkflowStorage, RunStorage, ABC):
         """Read step input/output from workflow-runs step dir. Returns {'input': ..., 'output': ...} or None."""
         return None
 
+    def archive_files_to_step_dir(
+        self,
+        workflow_name: str,
+        run_id: str,
+        step_id: str,
+        subdir: str,
+        file_paths: List[str],
+    ) -> None:
+        """Copy files into step's input/ or output/ artifact directory for archival.
+
+        Args:
+            subdir: "input" or "output"
+            file_paths: list of absolute file (or directory) paths to copy
+        Skips paths that do not exist. No-op if not supported by implementation.
+        """
+        pass
+
     def read_legacy_step_io(
         self, workflow_id: str, run_id: str, activity_id: str
     ) -> Optional[Dict[str, Any]]:
